@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Přežij! 🔥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6EE;
+    --warm-white: #FFFDF8;
+    --coral: #E8533A;
+    --coral-light: #F07259;
+    --coral-dark: #C43E28;
+    --navy: #1C2B3A;
+    --forest: #2D5016;
+    --forest-light: #3D6B20;
+    --amber: #F5A623;
+    --amber-light: #FFC547;
+    --text-dark: #1A1A1A;
+    --text-mid: #4A4A4A;
+    --text-light: #8A8A8A;
+    --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: var(--grain);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ===== SCREENS – každá je vlastní stránka ===== */
+  .screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--cream);
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active { display: block; }
+  #landing {
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #landing.active { display: flex; }
+
+  /* ===== NAV ===== */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-back {
+    background: none;
+    border: none;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .nav-back:hover { opacity: 1; }
+  .nav-home {
+    margin-left: auto;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-home:hover { background: rgba(255,255,255,0.1); }
+  .nav-title {
+    color: var(--cream);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  /* ===== LANDING ===== */
+  #landing {
+    padding: 40px 24px;
+    position: relative;
+  }
+  #landing.active { display: flex; }
+
+  .landing-bg-circles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+  }
+  .bg-circle-1 { width: 400px; height: 400px; background: var(--coral); top: -100px; right: -100px; }
+  .bg-circle-2 { width: 300px; height: 300px; background: var(--amber); bottom: -50px; left: -80px; }
+  .bg-circle-3 { width: 200px; height: 200px; background: var(--forest-light); top: 50%; left: 50%; transform: translate(-50%,-50%); opacity: 0.05; }
+
+  .badge {
+    width: 90px;
+    height: 90px;
+    margin-bottom: 24px;
+    animation: badge-pulse 3s ease-in-out infinite;
+  }
+  @keyframes badge-pulse {
+    0%, 100% { transform: scale(1) rotate(-3deg); }
+    50% { transform: scale(1.05) rotate(3deg); }
+  }
+
+  .landing-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 20vw, 120px);
+    color: var(--cream);
+    letter-spacing: 4px;
+    line-height: 0.9;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .landing-title span {
+    color: var(--coral);
+  }
+
+  .landing-sub {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: rgba(250,246,238,0.6);
+    text-align: center;
+    margin-bottom: 32px;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+
+  .landing-desc {
+    font-size: 13px;
+    color: rgba(250,246,238,0.5);
+    text-align: center;
+    margin-bottom: 40px;
+    max-width: 260px;
+    line-height: 1.6;
+  }
+
+  .btn-start {
+    background: var(--coral);
+    color: var(--cream);
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    padding: 16px 48px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+  .btn-start:hover { background: var(--coral-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,83,58,0.4); }
+  .btn-start:active { transform: translateY(0); }
+
+  .landing-tag {
+    margin-top: 20px;
+    font-size: 11px;
+    color: rgba(250,246,238,0.3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ===== HUB ===== */
+  #hub { background: var(--cream); }
+  #hub.active { display: block; }
+
+  .hub-header {
+    background: var(--navy);
+    padding: 24px 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hub-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 0; right: 0;
+    height: 40px;
+    background: var(--cream);
+    border-radius: 24px 24px 0 0;
+  }
+  .hub-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--coral);
+    margin-bottom: 4px;
+  }
+  .hub-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--cream);
+    letter-spacing: 2px;
+  }
+  .hub-sub {
+    font-size: 13px;
+    color: rgba(250,246,238,0.5);
+    margin-top: 4px;
+  }
+
+  .hub-grid {
+    padding: 32px 16px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .hub-card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .hub-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    border-radius: 0 16px 0 60px;
+    opacity: 0.08;
+    transition: opacity 0.2s;
+  }
+  .hub-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .hub-card:active { transform: translateY(0); }
+
+  .hub-card[data-section="poznatky"] { border-color: #E8D5C4; }
+  .hub-card[data-section="poznatky"]::before { background: var(--amber); }
+  .hub-card[data-section="test"] { border-color: #C4D5C8; }
+  .hub-card[data-section="test"]::before { background: var(--forest); }
+  .hub-card[data-section="zachrana"] { border-color: #F5C4BC; }
+  .hub-card[data-section="zachrana"]::before { background: var(--coral); }
+  .hub-card[data-section="dychani"] { border-color: #C4D0E8; }
+  .hub-card[data-section="dychani"]::before { background: #4A70B8; }
+  .hub-card[data-section="prerus"] { border-color: #E8E4C4; }
+  .hub-card[data-section="prerus"]::before { background: var(--amber); }
+  .hub-card[data-section="navody"] { border-color: #D5C4E8; }
+  .hub-card[data-section="navody"]::before { background: #7A4AB8; }
+  .hub-card[data-section="aplikace"] { border-color: #C4E8E0; }
+  .hub-card[data-section="aplikace"]::before { background: #2A9D8F; }
+  .hub-card[data-section="mantry"] { border-color: #E8C4D5; }
+  .hub-card[data-section="mantry"]::before { background: #B84A7A; }
+
+  .hub-card-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+  .hub-card-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .hub-card-desc {
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.4;
+  }
+
+  /* ===== SECTION PAGES ===== */
+  .section-page { background: var(--cream); }
+  .section-page.active { display: block; }
+
+  .section-content {
+    padding: 24px 20px 60px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .section-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--navy);
+    letter-spacing: 2px;
+    line-height: 0.95;
+    margin-bottom: 8px;
+  }
+  .section-intro {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* Cards */
+  .info-card {
+    background: var(--warm-white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--coral);
+    cursor: pointer;
+  }
+  .info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--navy);
+  }
+  .info-card-body {
+    display: none;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .info-card.open .info-card-body { display: block; }
+  .info-card-chevron {
+    margin-left: auto;
+    transition: transform 0.2s;
+    color: var(--text-light);
+    font-size: 12px;
+  }
+  .info-card.open .info-card-chevron { transform: rotate(180deg); }
+
+  /* ===== TEST ===== */
+  .test-step { display: none; }
+  .test-step.active { display: block; }
+
+  .test-question {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .test-num {
+    font-size: 12px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .test-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .test-option {
+    background: var(--warm-white);
+    border: 2px solid #E8E0D4;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+  }
+  .test-option:hover { border-color: var(--coral); background: #FFF5F3; }
+  .test-option.selected { border-color: var(--coral); background: #FFF5F3; color: var(--coral-dark); font-weight: 500; }
+
+  .test-result {
+    background: var(--warm-white);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .result-emoji { font-size: 48px; margin-bottom: 12px; }
+  .result-mode {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .result-text {
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .result-action {
+    background: var(--coral);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .result-action:hover { background: var(--coral-light); }
+
+  /* ===== ZÁCHRANA ===== */
+  .zachrana-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 24px 20px;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 14px;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .zachrana-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+  .zachrana-btn-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+  .zachrana-btn-title { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  .zachrana-btn-sub { font-size: 13px; opacity: 0.7; }
+
+  .zachrana-btn.panika { background: #F5E8E5; color: var(--coral-dark); }
+  .zachrana-btn.vycer { background: #E5EDF5; color: #1C3A5A; }
+  .zachrana-btn.zacit { background: #E5F5EC; color: var(--forest); }
+
+  .zachrana-detail { display: none; }
+  .zachrana-detail.active { display: block; }
+
+  .zachrana-step-card {
+    background: var(--warm-white);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .zachrana-step-num {
+    width: 28px; height: 28px;
+    background: var(--coral);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    flex-shrink: 0;
+  }
+  .zachrana-step-text { font-size: 14px; color: var(--text-mid); line-height: 1.6; }
+  .zachrana-step-text strong { color: var(--navy); }
+
+  .btn-back-sub {
+    background: none;
+    border: 2px solid #E8E0D4;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-mid);
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .btn-back-sub:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ===== DÝCHÁNÍ ===== */
+  .breath-exercise { display: none; }
+  .breath-exercise.active { display: block; }
+
+  .breath-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .breath-select-btn {
+    background: var(--warm-white);
+    border: 2px solid #E8E0D4;
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .breath-select-btn:hover { border-color: #4A70B8; background: #F0F4FF; }
+  .breath-select-title { font-weight: 600; font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+  .breath-select-desc { font-size: 12px; color: var(--text-light); }
+
+  .breath-anim-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 0;
+  }
+  .breath-circle-outer {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(74, 112, 184, 0.1);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .breath-circle-inner {
+    width: 80px; height: 80px;
+    background: #4A70B8;
+    border-radius: 50%;
+    transition: all 0.1s linear;
+  }
+  .breath-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: #4A70B8;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .breath-count {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .breath-phase-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 28px;
+  }
+  .btn-breath-stop {
+    background: none;
+    border: 2px solid #E8E0D4;
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.2s;
+  }
+  .btn-breath-stop:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* ===== PŘERUŠ ===== */
+  .prerus-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+  }
+  .prerus-card {
+    background: var(--warm-white);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+    width: 100%;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #E8E0D4;
+    transition: all 0.3s;
+  }
+  .prerus-category {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+  .prerus-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+  .prerus-btns {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+  .btn-prerus-other {
+    flex: 1;
+    background: none;
+    border: 2px solid #E8E0D4;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.2s;
+  }
+  .btn-prerus-other:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-prerus-ok {
+    flex: 1;
+    background: var(--forest);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-prerus-ok:hover { background: var(--forest-light); }
+
+  .btn-big-prerus {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 20px 40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 16px rgba(232,83,58,0.3);
+  }
+  .btn-big-prerus:hover { background: var(--coral-light); transform: scale(1.03); }
+  .btn-big-prerus:active { transform: scale(0.98); }
+
+  /* ===== MANTRY ===== */
+  .mantry-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mantra-card {
+    border-radius: 16px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .mantra-card:hover { transform: scale(1.01); }
+  .mantra-card:active { transform: scale(0.99); }
+  .mantra-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    line-height: 1.3;
+    position: relative;
+    z-index: 1;
+  }
+  .mantra-hint {
+    font-size: 11px;
+    margin-top: 12px;
+    opacity: 0.6;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .mantra-card::after {
+    content: '"';
+    position: absolute;
+    right: 16px;
+    bottom: -20px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 120px;
+    opacity: 0.06;
+    line-height: 1;
+  }
+
+  .mc-1 { background: var(--navy); color: var(--cream); }
+  .mc-2 { background: var(--coral); color: white; }
+  .mc-3 { background: #F5F0E8; color: var(--navy); border: 2px solid #E8D8C4; }
+  .mc-4 { background: var(--forest); color: var(--cream); }
+  .mc-5 { background: var(--amber-light); color: var(--navy); }
+  .mc-6 { background: #E8F0F8; color: var(--navy); border: 2px solid #C4D5E8; }
+  .mc-7 { background: #1C2B3A; color: #F5E8D5; }
+  .mc-8 { background: #F8EBE5; color: var(--coral-dark); border: 2px solid #F0C4B4; }
+  .mc-9 { background: #E8F5EC; color: var(--forest); border: 2px solid #B4D5C0; }
+  .mc-10 { background: var(--coral-dark); color: white; }
+
+  /* ===== APLIKACE ===== */
+  .app-category {
+    margin-bottom: 28px;
+  }
+  .app-category-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-light);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+  .app-item {
+    background: var(--warm-white);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .app-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .app-info { flex: 1; }
+  .app-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .app-flag { font-size: 12px; }
+  .app-price {
+    font-size: 10px;
+    background: #E8F5EC;
+    color: var(--forest);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .app-price.paid { background: #F5F0E8; color: #8A6030; }
+  .app-desc { font-size: 12px; color: var(--text-light); line-height: 1.5; }
+
+  /* ===== NÁVODY ===== */
+  .navody-tab-btns {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .navody-tab-btn {
+    background: none;
+    border: 2px solid #E8E0D4;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--text-mid);
+    transition: all 0.2s;
+  }
+  .navody-tab-btn.active { background: var(--navy); border-color: var(--navy); color: white; }
+  .navody-tab { display: none; }
+  .navody-tab.active { display: block; }
+
+  .plan-card {
+    background: var(--warm-white);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .plan-card-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .plan-card-text {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+
+  /* Modal for mantra fullscreen */
+  .mantra-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .mantra-modal.open { display: flex; }
+  .mantra-modal-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 43, 58, 0.85);
+    cursor: pointer;
+  }
+  .mantra-modal-card {
+    position: relative;
+    border-radius: 24px;
+    padding: 48px 36px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    z-index: 1;
+  }
+  .mantra-modal-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 20px;
+  }
+  .mantra-modal-hint {
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .mantra-modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: inherit;
+  }
+
+  /* Progress bar for test */
+  .test-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .test-progress-dot {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: #E8E0D4;
+    transition: background 0.3s;
+  }
+  .test-progress-dot.done { background: var(--coral); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active { animation: fadeUp 0.3s ease; }
+
+  .highlight-box {
+    background: linear-gradient(135deg, #FFF8F0, #FFF0E8);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--amber);
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .highlight-box strong { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING ===== -->
+<div id="landing" class="screen active">
+  <div class="landing-bg-circles">
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+  </div>
+
+  <svg class="badge" viewBox="0 0 90 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Shield shape -->
+    <path d="M45 4 L80 18 L80 52 C80 72 63 88 45 96 C27 88 10 72 10 52 L10 18 Z" fill="#E8533A" stroke="#C43E28" stroke-width="2.5"/>
+    <path d="M45 12 L73 24 L73 52 C73 68 60 82 45 89 C30 82 17 68 17 52 L17 24 Z" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+    <!-- Flame -->
+    <path d="M45 30 C45 30 52 38 52 44 C52 48.4 48.9 52 45 52 C41.1 52 38 48.4 38 44 C38 38 45 30 45 30Z" fill="#FFC547"/>
+    <path d="M45 36 C45 36 49 41 49 45 C49 47.8 47.2 50 45 50 C42.8 50 41 47.8 41 45 C41 41 45 36 45 36Z" fill="white" opacity="0.6"/>
+  </svg>
+
+  <div class="landing-title">PŘEŽIJ<span>!</span></div>
+  <div class="landing-sub">Přijímačky jsou náročné. Tvůj mozek taky.</div>
+  <div class="landing-desc">Tady najdeš nástroje na přežití – kdykoli, bez přihlašování, bez reklam.</div>
+
+  <button class="btn-start" onclick="showHub()">→ JDU NA TO</button>
+  <div class="landing-tag">8 stanovišť · survivor mód</div>
+</div>
+
+<!-- ===== HUB ===== -->
+<div id="hub" class="screen">
+  <div class="hub-header">
+    <div class="hub-eyebrow">🏕️ Tvá základna</div>
+    <div class="hub-title">PŘEŽIJ!</div>
+    <div class="hub-sub">Vyber stanoviště</div>
+  </div>
+
+  <div class="hub-grid">
+    <div class="hub-card" data-section="poznatky" onclick="showSection('poznatky')">
+      <span class="hub-card-icon">🧠</span>
+      <div class="hub-card-title">Poznatky</div>
+      <div class="hub-card-desc">Mozek, panika, stres</div>
+    </div>
+    <div class="hub-card" data-section="test" onclick="showSection('test')">
+      <span class="hub-card-icon">🧪</span>
+      <div class="hub-card-title">Jak jsem na tom?</div>
+      <div class="hub-card-desc">Rychlý test</div>
+    </div>
+    <div class="hub-card" data-section="zachrana" onclick="showSection('zachrana')">
+      <span class="hub-card-icon">🆘</span>
+      <div class="hub-card-title">Záchranná tlačítka</div>
+      <div class="hub-card-desc">Jsem v panice...</div>
+    </div>
+    <div class="hub-card" data-section="dychani" onclick="showSection('dychani')">
+      <span class="hub-card-icon">🌬️</span>
+      <div class="hub-card-title">Dýchání</div>
+      <div class="hub-card-desc">Animované cvičení</div>
+    </div>
+    <div class="hub-card" data-section="prerus" onclick="showSection('prerus')">
+      <span class="hub-card-icon">⚡</span>
+      <div class="hub-card-title">Přeruš to</div>
+      <div class="hub-card-desc">Myšlenkový reset</div>
+    </div>
+    <div class="hub-card" data-section="navody" onclick="showSection('navody')">
+      <span class="hub-card-icon">📋</span>
+      <div class="hub-card-title">Návody a nápady</div>
+      <div class="hub-card-desc">20min plány, tipy</div>
+    </div>
+    <div class="hub-card" data-section="aplikace" onclick="showSection('aplikace')">
+      <span class="hub-card-icon">📱</span>
+      <div class="hub-card-title">Aplikace</div>
+      <div class="hub-card-desc">Co stáhnout</div>
+    </div>
+    <div class="hub-card" data-section="mantry" onclick="showSection('mantry')">
+      <span class="hub-card-icon">💬</span>
+      <div class="hub-card-title">Mantry</div>
+      <div class="hub-card-desc">Ulož si svou</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POZNATKY ===== -->
+<div id="s-poznatky" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">POZNATKY</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">CO SE DĚJE UVNITŘ</div>
+    <p class="section-intro">Tvůj mozek není rozbytý. Dělá přesně to, pro co byl naprogramován. Přijímačky jen nebyly v době mamutů.</p>
+
+    <div class="info-card" onclick="toggleCard(this)">
+      <div class="info-card-header">
+        <span>🧠</span> Proč mozek „vypne" pod tlakem
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        Mozek má dvě klíčové části: <strong>prefrontální kůru</strong> (šéf – plánování, logika, uvažování) a <strong>amygdalu</strong> (alarm – detekuje nebezpečí). Pod stresem alarm přehlasuje šéfa. Energie jde jinam. Proto „vypadne hlava" – doslova.
+      </div>
+    </div>
+
+    <div class="info-card" onclick="toggleCard(this)">
+      <div class="info-card-header">
+        <span>🐻</span> Fight / Flight / Freeze
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        Tělo si myslí, že jdeš bojovat s medvědem. Krev jde do svalů, srdce buší, dýchání se zrychluje. Jenže ty sedíš u testu. Mozek to <em>neví</em> – vidí jen HROZBA. Výsledek? Tělo připravené na útěk, hlava nepřipravenou na matiku.
+      </div>
+    </div>
+
+    <div class="info-card" onclick="toggleCard(this)">
+      <div class="info-card-header">
+        <span>📊</span> Stres → Tlak → Panika → Úzkost
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        <strong>Stres</strong> – tělo se připravuje, srdce tluče. Normální.<br><br>
+        <strong>Tlak</strong> – dlouhodobý stres bez ventilu. Potřebuje výdech.<br><br>
+        <strong>Panika</strong> – bušení srdce, mravenčení, nemohu dýchat. False alarm – nepříjemný, ale bezpečný.<br><br>
+        <strong>Úzkost</strong> – mysl žije v budoucnosti. „Co když..." smyčka.
+      </div>
+    </div>
+
+    <div class="info-card" onclick="toggleCard(this)" style="border-left-color: var(--coral);">
+      <div class="info-card-header">
+        <span>🚨</span> Na panický záchvat se nedá zemřít
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        Tělo vyšle signály jako „umírám" – ale je to false alarm. Srdce buší, ruce mraví, nemůžeš dýchat. Mozek si to vykládá jako ohrožení. <strong>Není to tak.</strong> Panický záchvat je velmi nepříjemný – ale fyzicky bezpečný. Vždy přejde.
+      </div>
+    </div>
+
+    <div class="info-card" onclick="toggleCard(this)">
+      <div class="info-card-header">
+        <span>⏱️</span> Kortizol a 20 minut
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        Akutní stresová reakce fyzicky vrcholí a pak přirozeně klesá – zhruba za 20 minut, pokud nepřidáváš „palivo" (katastrofické myšlenky, scrollování). Pokud vydržíš a nepřikládáš, mozek se zklidní sám.
+      </div>
+    </div>
+
+    <div class="info-card" onclick="toggleCard(this)">
+      <div class="info-card-header">
+        <span>⚡</span> Nervozita = nadšení (fakt)
+        <span class="info-card-chevron">▼</span>
+      </div>
+      <div class="info-card-body">
+        Nervozita a nadšení jsou fyziologicky <strong>stejný stav</strong> – zvýšený tep, rychlé dýchání, energie. Rozdíl je jen v příběhu, který si mozek vypráví. Výzkum Harvardu ukázal: studenti, kteří si řekli „jsem připravený a nadšený" místo „musím být klidný", podali <strong>lepší výkon</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEST ===== -->
+<div id="s-test" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">JAK JSEM NA TOM?</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">RYCHLÝ TEST</div>
+    <p class="section-intro">4 otázky. Žádné přihlašování. Žádné ukládání. Jen pro tebe.</p>
+
+    <div class="test-progress">
+      <div class="test-progress-dot" id="dot-1"></div>
+      <div class="test-progress-dot" id="dot-2"></div>
+      <div class="test-progress-dot" id="dot-3"></div>
+      <div class="test-progress-dot" id="dot-4"></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="test-step active" id="q1">
+      <div class="test-num">Otázka 1 ze 4</div>
+      <div class="test-question">Jak se teď cítíš?</div>
+      <div class="test-options">
+        <button class="test-option" onclick="selectAnswer(1, 'napnuty', this)">😤 Napnutý / nervózní</button>
+        <button class="test-option" onclick="selectAnswer(1, 'bez-energie', this)">😶 Bez energie / omdlelý</button>
+        <button class="test-option" onclick="selectAnswer(1, 'chaos', this)">🌀 Chaotický / nevím kde začít</button>
+        <button class="test-option" onclick="selectAnswer(1, 'mimo', this)">😶‍🌫️ Úplně mimo</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="test-step" id="q2">
+      <div class="test-num">Otázka 2 ze 4</div>
+      <div class="test-question">Kdy jsi naposledy jedl/a nebo pil/a vodu?</div>
+      <div class="test-options">
+        <button class="test-option" onclick="selectAnswer(2, 'ok', this)">✅ Před hodinou nebo méně</button>
+        <button class="test-option" onclick="selectAnswer(2, 'davno', this)">⏰ Před 2–3 hodinami</button>
+        <button class="test-option" onclick="selectAnswer(2, 'nevim', this)">❓ Nevím / dávno</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="test-step" id="q3">
+      <div class="test-num">Otázka 3 ze 4</div>
+      <div class="test-question">Co tě teď nejvíc blokuje?</div>
+      <div class="test-options">
+        <button class="test-option" onclick="selectAnswer(3, 'strach', this)">😰 Strach z výsledku</button>
+        <button class="test-option" onclick="selectAnswer(3, 'nevim', this)">🤷 Nevím co mám dělat</button>
+        <button class="test-option" onclick="selectAnswer(3, 'unava', this)">😴 Jsem unavený/á</button>
+        <button class="test-option" onclick="selectAnswer(3, 'ostatni', this)">👀 Co si myslí ostatní</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="test-step" id="q4">
+      <div class="test-num">Otázka 4 ze 4</div>
+      <div class="test-question">Kolik máš teď času?</div>
+      <div class="test-options">
+        <button class="test-option" onclick="selectAnswer(4, 'malo', this)">⚡ Méně než 5 minut</button>
+        <button class="test-option" onclick="selectAnswer(4, 'stredne', this)">⏱️ 5–20 minut</button>
+        <button class="test-option" onclick="selectAnswer(4, 'vice', this)">🕐 Více</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="test-step" id="q-result">
+      <div class="test-result" id="result-box"></div>
+      <br>
+      <button class="btn-back-sub" onclick="resetTest()">↩ Zkusit znovu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ZÁCHRANA ===== -->
+<div id="s-zachrana" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">ZÁCHRANNÁ TLAČÍTKA</span>
+    
+  </div>
+  <div class="section-content">
+
+    <div id="zachrana-menu">
+      <div class="section-headline">CO TEĎ?</div>
+      <p class="section-intro">Vyber co tě nejlíp popisuje.</p>
+
+      <button class="zachrana-btn panika" onclick="showZachrana('panika')">
+        <span class="zachrana-btn-icon">🚨</span>
+        <div class="zachrana-btn-title">Jsem v panice</div>
+        <div class="zachrana-btn-sub">Bušení srdce, nemohu dýchat, vše se řítí</div>
+      </button>
+
+      <button class="zachrana-btn vycer" onclick="showZachrana('vycer')">
+        <span class="zachrana-btn-icon">🪫</span>
+        <div class="zachrana-btn-title">Jsem vyčerpaný/á</div>
+        <div class="zachrana-btn-sub">Nemám energii, nic mě nebaví, jsem plochý/á</div>
+      </button>
+
+      <button class="zachrana-btn zacit" onclick="showZachrana('zacit')">
+        <span class="zachrana-btn-icon">🌀</span>
+        <div class="zachrana-btn-title">Nevím kde začít</div>
+        <div class="zachrana-btn-sub">Chaos v hlavě, úkoly se hroutí, paralýza</div>
+      </button>
+    </div>
+
+    <!-- Panika detail -->
+    <div class="zachrana-detail" id="z-panika">
+      <div class="section-headline" style="color:var(--coral-dark);">ZASTAV.</div>
+      <div class="highlight-box">
+        <strong>Co se děje:</strong> Tvůj mozek spustil alarm. Píská. Je to nepříjemné – ale fyzicky bezpečné. Na toto se nedá zemřít.
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num">1</div>
+        <div class="zachrana-step-text"><strong>Zastav všechno.</strong> Odlož, co děláš. Sedni si, opři se o něco pevného.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num">2</div>
+        <div class="zachrana-step-text"><strong>Řekni nahlas nebo v hlavě:</strong> „Jsem v panice. To je OK. Přejde to."</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num">3</div>
+        <div class="zachrana-step-text"><strong>Dýchej.</strong> Dvojitý nádech nosem (2× krátce), dlouhý výdech ústy. Opakuj 5×.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num">4</div>
+        <div class="zachrana-step-text"><strong>5 věcí.</strong> Pojmenuj 5 věcí které vidíš. Nahlas nebo v hlavě. Mozek se přesune do přítomnosti.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num">5</div>
+        <div class="zachrana-step-text"><strong>Počkej 20 minut.</strong> Kortizol přirozeně klesá. Nepřikládej myšlenkami. Jen počkej.</div>
+      </div>
+      <button class="btn-back-sub" onclick="showZachranaMenu()">← Zpět na výběr</button>
+    </div>
+
+    <!-- Vyčerpání detail -->
+    <div class="zachrana-detail" id="z-vycer">
+      <div class="section-headline" style="color:#1C3A5A;">VYBITO.</div>
+      <div class="highlight-box">
+        <strong>Důležité:</strong> Tohle není lenost. Tohle je vybitá baterie. Mozek bez energie nemyslí – fyzicky to nejde.
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:#2A5A8A;">1</div>
+        <div class="zachrana-step-text"><strong>Voda hned.</strong> Mozek je z 73 % voda. Dehydratace = hůř fungující myšlení. Opravdu.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:#2A5A8A;">2</div>
+        <div class="zachrana-step-text"><strong>Jídlo.</strong> Glukóza je palivo mozku. Banán, ořechy, chleba – cokoli.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:#2A5A8A;">3</div>
+        <div class="zachrana-step-text"><strong>Pohyb 5 minut.</strong> Vstoupej, dřepy, vyjdi schody. Krev do mozku.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:#2A5A8A;">4</div>
+        <div class="zachrana-step-text"><strong>20minutová pauza.</strong> Leh, zavři oči, nescrolluj. Mozek se regeneruje jen v klidu.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:#2A5A8A;">5</div>
+        <div class="zachrana-step-text"><strong>Jeden malý krok.</strong> Po pauze – ne velký plán. Jen jedna věc. Nejmenší možná.</div>
+      </div>
+      <button class="btn-back-sub" onclick="showZachranaMenu()">← Zpět na výběr</button>
+    </div>
+
+    <!-- Nevím kde začít detail -->
+    <div class="zachrana-detail" id="z-zacit">
+      <div class="section-headline" style="color:var(--forest);">JEDEN KROK.</div>
+      <div class="highlight-box">
+        <strong>Chaos je normální.</strong> Přemíra úkolů paralyzuje mozek. Nevíš kde začít, protože toho je moc najednou. Nejde o tebe.
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:var(--forest);">1</div>
+        <div class="zachrana-step-text"><strong>Vypis vše.</strong> Na papír nebo do telefonu. Každý úkol, každý strach. Vylož mozek ven.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:var(--forest);">2</div>
+        <div class="zachrana-step-text"><strong>Vyber jedno.</strong> Ne nejdůležitější. Nejmenší. Co zvládneš za 10 minut?</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:var(--forest);">3</div>
+        <div class="zachrana-step-text"><strong>Udělej jen to.</strong> Zbytek neexistuje. Jen tento jeden úkol.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:var(--forest);">4</div>
+        <div class="zachrana-step-text"><strong>Označ jako splněno.</strong> Mozek potřebuje malé vítězství. Každé se počítá.</div>
+      </div>
+      <div class="zachrana-step-card">
+        <div class="zachrana-step-num" style="background:var(--forest);">5</div>
+        <div class="zachrana-step-text"><strong>Opakuj.</strong> Vyber další nejmenší věc. Chaos se rozpadá na kousky.</div>
+      </div>
+      <button class="btn-back-sub" onclick="showZachranaMenu()">← Zpět na výběr</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DÝCHÁNÍ ===== -->
+<div id="s-dychani" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">DÝCHÁNÍ</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">HACKING NERVŮ</div>
+    <p class="section-intro">Dýchání je jediná věc, kterou ovládáš vědomě i nevědomě. Přes dech mluvíš přímo s nervovým systémem.</p>
+
+    <div id="breath-selector-wrap">
+      <div class="breath-selector">
+        <button class="breath-select-btn" onclick="startBreath('box')">
+          <div class="breath-select-title">📦 Box Breathing</div>
+          <div class="breath-select-desc">4–4–4–4 · Klasika pro stres a soustředění</div>
+        </button>
+        <button class="breath-select-btn" onclick="startBreath('fyzio')">
+          <div class="breath-select-title">🌊 Fyziologický vzdych</div>
+          <div class="breath-select-desc">2× nádech nosem + dlouhý výdech · Nejrychlejší zklidnění</div>
+        </button>
+        <button class="breath-select-btn" onclick="startBreath('555')">
+          <div class="breath-select-title">🔢 5-5-5</div>
+          <div class="breath-select-desc">5–5–5 · Jednoduchá verze pro paniku</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="breath-exercise" id="breath-active">
+      <div class="breath-anim-wrap">
+        <div class="breath-circle-outer" id="breath-outer">
+          <div class="breath-circle-inner" id="breath-circle"></div>
+        </div>
+        <div class="breath-label" id="breath-label">PŘIPRAV SE</div>
+        <div class="breath-count" id="breath-count">–</div>
+        <div class="breath-phase-desc" id="breath-desc">Začínáme za chvíli...</div>
+        <button class="btn-breath-stop" onclick="stopBreath()">✕ Zastavit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PŘERUŠ ===== -->
+<div id="s-prerus" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">PŘERUŠ TO</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">RESET</div>
+    <p class="section-intro">Jeden stisk. Mozek dostane nový úkol a přestane točit spirálu.</p>
+
+    <div class="prerus-wrap" id="prerus-start-wrap">
+      <button class="btn-big-prerus" onclick="showPrerusCard()">⚡ PŘERUŠ TO</button>
+    </div>
+
+    <div id="prerus-card-wrap" style="display:none;">
+      <div class="prerus-card" id="prerus-card">
+        <div class="prerus-category" id="prerus-cat"></div>
+        <div class="prerus-text" id="prerus-text"></div>
+      </div>
+      <div class="prerus-btns">
+        <button class="btn-prerus-other" onclick="showPrerusCard()">🔄 Jiná</button>
+        <button class="btn-prerus-ok" onclick="prerusOk()">✅ Pomohlo</button>
+      </div>
+    </div>
+
+    <div id="prerus-ok-wrap" style="display:none; text-align:center; padding: 32px 0;">
+      <div style="font-size:48px; margin-bottom:16px;">👍</div>
+      <div style="font-family:'DM Serif Display',serif; font-size:20px; color:var(--forest); margin-bottom:20px;">Skvěle. Pokračuj.</div>
+      <button class="btn-back-sub" onclick="resetPrerus()">← Zpět</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NÁVODY ===== -->
+<div id="s-navody" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">NÁVODY</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">TIPY CO FUNGUJÍ</div>
+    <p class="section-intro">Konkrétní věci. Žádné obecné rady.</p>
+
+    <div class="navody-tab-btns">
+      <button class="navody-tab-btn active" onclick="switchNavody('dvacet', this)">⏱️ 20 minut</button>
+      <button class="navody-tab-btn" onclick="switchNavody('uceni', this)">📚 Učení</button>
+      <button class="navody-tab-btn" onclick="switchNavody('hudba', this)">🎵 Hudba</button>
+    </div>
+
+    <div class="navody-tab active" id="nav-dvacet">
+      <div class="plan-card">
+        <div class="plan-card-title">🎵 Playlist na 20 minut</div>
+        <div class="plan-card-text">Udělej si playlist přesně na 20 minut. Když tě přepadne panika nebo spirála, řekni si: <em>„Přežiju jen tenhle playlist."</em> Kortizol vrcholí a pak klesá – stačí vydržet tu hudbu. Žánry: lo-fi, ambient, instrumental.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">📞 Zavolej někomu</div>
+        <div class="plan-card-text">Nemusíš řešit přijímačky. Stačí říct: <em>„Jsem pod tlakem, potřebuju chvíli mluvit."</em> Hlas jiného člověka fyzicky snižuje stres – je to biologicky naprogramované.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">🌿 Vyjdi ven</div>
+        <div class="plan-card-text">I 5 minut venku resetuje kortizol. Nejde o sport – stačí pomalá procházka. Příroda (nebo aspoň vzduch) aktivuje parasympatický nervový systém – ten co uklidňuje.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">📝 Vylož mozek na papír</div>
+        <div class="plan-card-text">Napiš vše co tě děsí. Mozek pak přestane to „hlídat" v hlavě. Papír pamatuje za tebe. Po napsání list přelož nebo odlož.</div>
+      </div>
+    </div>
+
+    <div class="navody-tab" id="nav-uceni">
+      <div class="plan-card">
+        <div class="plan-card-title">🧪 Testuj sebe sama</div>
+        <div class="plan-card-text">Zakryj zápisky a zkus si vybavit co víš. Pak zkontroluj. Tohle je 2× účinnější než čtení pořád dokola – mozek si ukládá to, co aktivně vybavuje, ne to, co pasivně vidí.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">🗣️ Vysvětli to nahlas</div>
+        <div class="plan-card-text">Vysvětli látku imaginárnímu kamarádovi nebo zdi. Když to umíš vysvětlit, umíš to. Kde se zasekneš – tam je díra. Lepší zjistit teď než u testu.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">🍅 Kratší bloky, více přestávek</div>
+        <div class="plan-card-text">25 minut práce, 5 minut pauza (Pomodoro). Mozek zpracovává informace i během přestávky – přestávka není ztráta času, je to součást učení.</div>
+      </div>
+    </div>
+
+    <div class="navody-tab" id="nav-hudba">
+      <div class="plan-card">
+        <div class="plan-card-title">📖 Při učení</div>
+        <div class="plan-card-text">Bez textu, BPM 60–80. Lo-fi hip hop, klasická hudba, ambient. Text v hudbě soutěží s textem v hlavě – mozek to neutáhne.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">🌊 Při panice nebo úzkosti</div>
+        <div class="plan-card-text">Pomalé, hluboké, instrumentální. Frekvence 432 Hz nebo binaural beats (sluchátkama). Nebo jednoduše: zvuky přírody, déšť, moře.</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-card-title">😴 Před spaním</div>
+        <div class="plan-card-text">Sleep stories (Calm), bílý šum nebo ticho. Žádná hudba s textem. Telefon dej lícem dolů, ztlum notifikace. Mozek konsoliduje paměť ve spánku – spánek před testem je výuka.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APLIKACE ===== -->
+<div id="s-aplikace" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">APLIKACE</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">CO STÁHNOUT</div>
+    <p class="section-intro">Prověřené appky. Žádné přijímačky na to, jak se dostat přes přijímačky.</p>
+
+    <div class="app-category">
+      <div class="app-category-title">🆘 Stres a první pomoc</div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#E8F0FF;">🤝</div>
+        <div class="app-info">
+          <div class="app-name">Nepanikař <span class="app-flag">🇨🇿</span> <span class="app-price">Zdarma</span></div>
+          <div class="app-desc">Česká appka pro paniku, úzkost a těžké chvíle. Dechová cvičení, minihry, krizové kontakty. Funguje offline. Vytvořená s psychology.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-category">
+      <div class="app-category-title">🤖 AI podpora</div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#F0E8FF;">💜</div>
+        <div class="app-info">
+          <div class="app-name">Elin.ai <span class="app-flag">🇨🇿</span> <span class="app-price">Zdarma</span></div>
+          <div class="app-desc">Česká AI appka pro mladé. Pomáhá se stresem, úzkostí a tlakem na výkon. Učí se od tebe, přizpůsobuje rady tvé osobnosti.</div>
+        </div>
+      </div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#E8F8FF;">🐧</div>
+        <div class="app-info">
+          <div class="app-name">Wysa <span class="app-flag">🌍</span> <span class="app-price">Zdarma / Placená</span></div>
+          <div class="app-desc">AI chatbot s tučňákem. Anonymní, bez přihlašování. Dechová cvičení, CBT techniky, meditace. Jako kamarád v kapse, který umí psychologii.</div>
+        </div>
+      </div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#FFF0E8;">🤗</div>
+        <div class="app-info">
+          <div class="app-name">Woebot <span class="app-flag">🌍</span> <span class="app-price">Zdarma</span></div>
+          <div class="app-desc">Vědecky ověřený chatbot. Stres, úzkost, spánek, prokrastinace – přirozeným chatem. Studie: snížení symptomů za 2 týdny.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-category">
+      <div class="app-category-title">🧘 Meditace a uklidnění</div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#FFF0F8;">🧡</div>
+        <div class="app-info">
+          <div class="app-name">Headspace <span class="app-flag">🌍</span> <span class="app-price paid">Placená</span></div>
+          <div class="app-desc">Světová jednička v meditaci. Krátká cvičení, dechové techniky, spánkové příběhy. Ideální pro začátečníky.</div>
+        </div>
+      </div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#E8FFF0;">😊</div>
+        <div class="app-info">
+          <div class="app-name">Smiling Mind <span class="app-flag">🌍</span> <span class="app-price">Zdarma</span></div>
+          <div class="app-desc">Mindfulness pro mladé – program speciálně pro stres ze zkoušek. Vše zdarma, bez skrytých plateb.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-category">
+      <div class="app-category-title">🎯 Soustředění při učení</div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#F0FFF0;">🌳</div>
+        <div class="app-info">
+          <div class="app-name">Forest <span class="app-flag">🌍</span> <span class="app-price">Zdarma / Placená</span></div>
+          <div class="app-desc">Zasadíš stromek – roste dokud neodejdeš z appky. Za soustředění se sázejí skutečné stromy. Jednoduchý geniální princip.</div>
+        </div>
+      </div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#FFF8E8;">🐰</div>
+        <div class="app-info">
+          <div class="app-name">Study Bunny <span class="app-flag">🌍</span> <span class="app-price">Zdarma</span></div>
+          <div class="app-desc">Gamifikovaný study timer. Za studium sbíráš mince a staráš se o králíčka. 4 miliony uživatelů. To do list, kartičky, tracker.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-category">
+      <div class="app-category-title">😴 Spánek</div>
+      <div class="app-item">
+        <div class="app-icon" style="background:#F0F0FF;">🌙</div>
+        <div class="app-info">
+          <div class="app-name">Calm <span class="app-flag">🌍</span> <span class="app-price paid">Placená</span></div>
+          <div class="app-desc">Spánkové příběhy, zvuky přírody, meditace. Jedna z nejstahovanějších wellness appek vůbec. Mozek konsoliduje paměť ve spánku – spánek je výuka.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      💡 <strong>Připomínka:</strong> Žádná appka nenahrazuje odbornou pomoc. Pokud to na tebe doleží moc, ozvi se někomu blízkému nebo psychologovi ve škole.
+    </div>
+  </div>
+</div>
+
+<!-- ===== MANTRY ===== -->
+<div id="s-mantry" class="screen section-page">
+  <div class="top-nav">
+    <button class="nav-back" onclick="showHub()">← Zpět</button>
+    <span class="nav-title">MANTRY</span>
+    
+  </div>
+  <div class="section-content">
+    <div class="section-headline">VEZMI SI SVOU</div>
+    <p class="section-intro">Klepni na kartu – otevře se na celou obrazovku. Pak si udělej screenshot.</p>
+
+    <div class="mantry-grid">
+      <div class="mantra-card mc-1" onclick="openMantra(this)">
+        <div class="mantra-text">Nejsem klidný. Jsem připravený. To stačí.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-2" onclick="openMantra(this)">
+        <div class="mantra-text">Nejdu bez strachu. Jdu se strachem. Rozdíl.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-3" onclick="openMantra(this)">
+        <div class="mantra-text">Mozek chrání. Já rozhoduji.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-4" onclick="openMantra(this)">
+        <div class="mantra-text">Počítám s tím, že to bude těžké. Proto přežiju.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-5" onclick="openMantra(this)">
+        <div class="mantra-text">Nervozita a nadšení jsou jedno. Já si vybírám.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-6" onclick="openMantra(this)">
+        <div class="mantra-text">20 minut. Jen 20 minut. Pak se to zlomí.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-7" onclick="openMantra(this)">
+        <div class="mantra-text">Nemusím být perfektní. Musím být tam.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-8" onclick="openMantra(this)">
+        <div class="mantra-text">Strach = zájem. Mně na tom záleží.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-9" onclick="openMantra(this)">
+        <div class="mantra-text">Panika nezabíjí. Jen to tak vypadá.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+      <div class="mantra-card mc-10" onclick="openMantra(this)">
+        <div class="mantra-text">Tohle zvládnu. Ne perfektně. Ale zvládnu.</div>
+        <div class="mantra-hint">📸 klepni pro screenshot</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mantra Modal -->
+<div class="mantra-modal" id="mantra-modal">
+  <div class="mantra-modal-bg" onclick="closeMantra()"></div>
+  <div class="mantra-modal-card" id="mantra-modal-card">
+    <button class="mantra-modal-close" onclick="closeMantra()">✕</button>
+    <div class="mantra-modal-text" id="mantra-modal-text"></div>
+    <div class="mantra-modal-hint">📸 Udělej screenshot</div>
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+function showLanding() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('landing').classList.add('active');
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+function showHub() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('hub').classList.add('active');
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+function showSection(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+// ===== POZNATKY =====
+function toggleCard(card) {
+  card.classList.toggle('open');
+}
+
+// ===== TEST =====
+const testAnswers = {};
+function selectAnswer(q, val, btn) {
+  // Mark selected
+  btn.closest('.test-options').querySelectorAll('.test-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  testAnswers[q] = val;
+  // Update progress
+  document.getElementById('dot-' + q).classList.add('done');
+  // Advance after short delay
+  setTimeout(() => {
+    if (q < 4) {
+      document.getElementById('q' + q).classList.remove('active');
+      document.getElementById('q' + (q+1)).classList.add('active');
+    } else {
+      document.getElementById('q4').classList.remove('active');
+      showTestResult();
+    }
+  }, 300);
+}
+
+function showTestResult() {
+  const q1 = testAnswers[1];
+  const q2 = testAnswers[2];
+  const q3 = testAnswers[3];
+  const q4 = testAnswers[4];
+
+  let emoji, mode, text, action, actionSection;
+
+  if (q1 === 'napnuty' || q1 === 'mimo') {
+    emoji = '🔴';
+    mode = 'ALARM MÓD';
+    text = 'Tvůj mozek teď píská na alarm. Je to normální – tělo reaguje na stres. Nepříjemné, ale bezpečné. Nejdřív zklidni tělo, pak hlavu.';
+    action = '→ Zkus dýchání';
+    actionSection = 'dychani';
+  } else if (q1 === 'bez-energie') {
+    emoji = '🟡';
+    mode = 'VYBITO';
+    text = 'Nejsi líný/á. Jsi vyčerpaný/á – to je fyzický stav, ne charakter. Mozek bez energie prostě nemyslí. Nejdřív dobij baterii.';
+    action = '→ Záchranná tlačítka';
+    actionSection = 'zachrana';
+  } else if (q1 === 'chaos') {
+    emoji = '🟠';
+    mode = 'CHAOS MÓD';
+    text = 'Chaos je normální reakce na přemíru. Mozek je přetížený – potřebuješ kotvu. Jeden malý krok rozbourá paralýzu.';
+    action = '→ Nevím kde začít';
+    actionSection = 'zachrana';
+  }
+
+  if (q2 === 'nevim') {
+    text += ' A mimochodem – napij se vody. Teď.';
+  }
+
+  const box = document.getElementById('result-box');
+  box.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-mode" style="color:var(--navy)">${mode}</div>
+    <div class="result-text">${text}</div>
+    <button class="result-action" onclick="showSection('${actionSection}')">${action}</button>
+  `;
+  document.getElementById('q-result').classList.add('active');
+}
+
+function resetTest() {
+  Object.keys(testAnswers).forEach(k => delete testAnswers[k]);
+  document.querySelectorAll('.test-step').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.test-option').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.test-progress-dot').forEach(d => d.classList.remove('done'));
+  document.getElementById('q1').classList.add('active');
+}
+
+// ===== ZÁCHRANA =====
+function showZachrana(type) {
+  document.getElementById('zachrana-menu').style.display = 'none';
+  document.querySelectorAll('.zachrana-detail').forEach(d => d.classList.remove('active'));
+  document.getElementById('z-' + type).classList.add('active');
+}
+function showZachranaMenu() {
+  document.getElementById('zachrana-menu').style.display = 'block';
+  document.querySelectorAll('.zachrana-detail').forEach(d => d.classList.remove('active'));
+}
+
+// ===== DÝCHÁNÍ =====
+let breathInterval = null;
+let breathTimeout = null;
+
+const breathPatterns = {
+  box: {
+    phases: [
+      { label: 'NÁDECH', count: 4, desc: 'Pomalu nosem...', scale: 1 },
+      { label: 'VÝDRŽ', count: 4, desc: 'Drž...', scale: 1 },
+      { label: 'VÝDECH', count: 4, desc: 'Pomalu ústy...', scale: 0.5 },
+      { label: 'VÝDRŽ', count: 4, desc: 'Drž...', scale: 0.5 },
+    ]
+  },
+  fyzio: {
+    phases: [
+      { label: 'NÁDECH', count: 2, desc: '2× krátce nosem...', scale: 1 },
+      { label: 'VÝDECH', count: 6, desc: 'Dlouze ústy...', scale: 0.5 },
+    ]
+  },
+  '555': {
+    phases: [
+      { label: 'NÁDECH', count: 5, desc: 'Pomalu...', scale: 1 },
+      { label: 'VÝDRŽ', count: 5, desc: 'Drž...', scale: 1 },
+      { label: 'VÝDECH', count: 5, desc: 'Pomalu...', scale: 0.5 },
+    ]
+  }
+};
+
+function startBreath(type) {
+  document.getElementById('breath-selector-wrap').style.display = 'none';
+  document.getElementById('breath-active').classList.add('active');
+  runBreath(type);
+}
+
+function runBreath(type) {
+  const pattern = breathPatterns[type];
+  let phaseIdx = 0;
+
+  function runPhase() {
+    const phase = pattern.phases[phaseIdx % pattern.phases.length];
+    document.getElementById('breath-label').textContent = phase.label;
+    document.getElementById('breath-desc').textContent = phase.desc;
+
+    const circle = document.getElementById('breath-circle');
+    const size = phase.scale === 1 ? 120 : 60;
+    circle.style.width = size + 'px';
+    circle.style.height = size + 'px';
+    circle.style.transition = `all ${phase.count}s ease-in-out`;
+
+    let count = phase.count;
+    document.getElementById('breath-count').textContent = count;
+
+    breathInterval = setInterval(() => {
+      count--;
+      document.getElementById('breath-count').textContent = count > 0 ? count : '';
+      if (count <= 0) {
+        clearInterval(breathInterval);
+        phaseIdx++;
+        breathTimeout = setTimeout(runPhase, 300);
+      }
+    }, 1000);
+  }
+
+  runPhase();
+}
+
+function stopBreath() {
+  clearInterval(breathInterval);
+  clearTimeout(breathTimeout);
+  document.getElementById('breath-active').classList.remove('active');
+  document.getElementById('breath-selector-wrap').style.display = 'block';
+  const circle = document.getElementById('breath-circle');
+  circle.style.width = '80px';
+  circle.style.height = '80px';
+  circle.style.transition = 'none';
+}
+
+// ===== PŘERUŠ =====
+const prerusCards = [
+  { cat: '💪 Tělo', text: 'Udělej 10 dřepů. Teď. Mozek potřebuje krev.' },
+  { cat: '💪 Tělo', text: 'Vstoupej na místě 30 sekund. Žádné výmluvy.' },
+  { cat: '💪 Tělo', text: 'Dej si sklenici vody. Pomalu. Mozek je z 73 % voda.' },
+  { cat: '💪 Tělo', text: 'Protáhni krk – pomalu doleva, doprava, dopředu. 10 sekund každá strana.' },
+  { cat: '👀 Smysly', text: 'Pojmenuj 5 věcí, které právě vidíš. Nahlas nebo v hlavě.' },
+  { cat: '👀 Smysly', text: 'Sáhni na něco studeného. Drž 10 sekund. Mozek přeskočí do přítomnosti.' },
+  { cat: '👀 Smysly', text: 'Zavři oči. Co teď slyšíš? Pojmenuj každý zvuk.' },
+  { cat: '🧠 Mysl', text: 'Napiš na papír co tě děsí. Pak list přelož a odlož.' },
+  { cat: '🧠 Mysl', text: 'Řekni nahlas: „Jsem nervózní a to je v pořádku."' },
+  { cat: '🧠 Mysl', text: 'Co bys poradil/a kamarádovi v téhle situaci? Řekni to sobě.' },
+  { cat: '😄 Pauza', text: 'Tvůj mozek si myslí, že jdeš bojovat s medvědem. Nejdeš.' },
+  { cat: '😄 Pauza', text: 'Podívej se z okna. Svět pořád existuje.' },
+  { cat: '😄 Pauza', text: 'Tohle za 10 let bude historka. Možná i za 10 dní.' },
+  { cat: '😄 Pauza', text: 'Uděj obličej. Největší možný. 10 sekund. Vážně.' },
+];
+
+let lastPrerusIdx = -1;
+function showPrerusCard() {
+  let idx;
+  do { idx = Math.floor(Math.random() * prerusCards.length); } while (idx === lastPrerusIdx);
+  lastPrerusIdx = idx;
+  const card = prerusCards[idx];
+  document.getElementById('prerus-cat').textContent = card.cat;
+  document.getElementById('prerus-text').textContent = card.text;
+  document.getElementById('prerus-start-wrap').style.display = 'none';
+  document.getElementById('prerus-card-wrap').style.display = 'block';
+  document.getElementById('prerus-ok-wrap').style.display = 'none';
+}
+function prerusOk() {
+  document.getElementById('prerus-card-wrap').style.display = 'none';
+  document.getElementById('prerus-ok-wrap').style.display = 'block';
+}
+function resetPrerus() {
+  document.getElementById('prerus-start-wrap').style.display = 'block';
+  document.getElementById('prerus-card-wrap').style.display = 'none';
+  document.getElementById('prerus-ok-wrap').style.display = 'none';
+}
+
+// ===== NÁVODY =====
+function switchNavody(tab, btn) {
+  document.querySelectorAll('.navody-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.navody-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== MANTRY =====
+function openMantra(card) {
+  const text = card.querySelector('.mantra-text').textContent;
+  const classList = card.className.split(' ');
+  const colorClass = classList.find(c => c.startsWith('mc-'));
+  
+  const modal = document.getElementById('mantra-modal');
+  const modalCard = document.getElementById('mantra-modal-card');
+  document.getElementById('mantra-modal-text').textContent = text;
+  
+  // Copy styles
+  const styles = {
+    'mc-1': { bg: '#1C2B3A', color: '#FAF6EE' },
+    'mc-2': { bg: '#E8533A', color: 'white' },
+    'mc-3': { bg: '#F5F0E8', color: '#1A1A1A' },
+    'mc-4': { bg: '#2D5016', color: '#FAF6EE' },
+    'mc-5': { bg: '#FFC547', color: '#1A1A1A' },
+    'mc-6': { bg: '#E8F0F8', color: '#1A1A1A' },
+    'mc-7': { bg: '#1C2B3A', color: '#F5E8D5' },
+    'mc-8': { bg: '#F8EBE5', color: '#C43E28' },
+    'mc-9': { bg: '#E8F5EC', color: '#2D5016' },
+    'mc-10': { bg: '#C43E28', color: 'white' },
+  };
+  const s = styles[colorClass] || { bg: '#1C2B3A', color: '#FAF6EE' };
+  modalCard.style.background = s.bg;
+  modalCard.style.color = s.color;
+  
+  modal.classList.add('open');
+}
+function closeMantra() {
+  document.getElementById('mantra-modal').classList.remove('open');
+}
+</script>
+</body>
+</html>
